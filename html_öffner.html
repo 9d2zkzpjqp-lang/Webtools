@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HTML-Öffner</title>
+<meta name="apple-mobile-web-app-title" content="HTML-Öffner">
+<style>
+  :root { font: 17px system-ui, sans-serif; color: #172235; background: #fafafa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+  main { flex: 1; display: grid; place-items: center; }
+  button { font: inherit; cursor: pointer; min-height: 44px; }
+  #open { padding: .8em 1.25em; background: #234aaa; color: white; border: 0; border-radius: .65em; font-weight: 600; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)); background: white; border-bottom: 1px solid #ddd; }
+  header span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header button { border: 0; background: transparent; color: #234aaa; }
+  iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: white; }
+  #error { margin: 0; text-align: center; padding: 12px; }
+  #error:empty { display: none; }
+</style>
+<main><button id="open" type="button">HTML-Datei öffnen</button></main>
+<input id="picker" type="file" accept=".html,.htm,text/html" hidden>
+<header hidden><span id="name"></span><button id="close" type="button">Schließen</button></header>
+<p id="error" role="alert"></p>
+<script>
+  const home = document.querySelector('main');
+  const bar = document.querySelector('header');
+  const openButton = document.querySelector('#open');
+  const picker = document.querySelector('#picker');
+  const error = document.querySelector('#error');
+  openButton.onclick = () => picker.click();
+  picker.onchange = async () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (!file) return;
+    error.textContent = '';
+    try {
+      const html = await file.text();
+      if (!html.trim()) throw new Error('Die Datei ist leer.');
+      // Eigene HTML-Werkzeuge dürfen Zwischenablage und lokalen Speicher verwenden.
+      const frame = document.createElement('iframe');
+      frame.title = file.name;
+      frame.allow = 'clipboard-read; clipboard-write';
+      frame.srcdoc = html;
+      document.querySelector('#name').textContent = file.name;
+      document.body.append(frame);
+      home.hidden = true;
+      bar.hidden = false;
+      document.querySelector('#close').focus();
+    } catch (reason) {
+      error.textContent = reason.message || 'Die Datei konnte nicht geöffnet werden.';
+    }
+  };
+  document.querySelector('#close').onclick = () => {
+    document.querySelector('iframe')?.remove();
+    bar.hidden = true;
+    home.hidden = false;
+    openButton.focus();
+  };
+</script>
+</html>
