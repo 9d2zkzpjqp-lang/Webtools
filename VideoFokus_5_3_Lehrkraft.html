@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VideoFokus – Link-Konverter für Lehrkräfte (Cloudflare)</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light;--bg:#f4f6fb;--fg:#18243b;--muted:#5e6b81;--border:#d9e1ef;--accent:#2549b3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}main{max-width:880px;margin:auto;padding:28px 16px 70px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;gap:12px}header strong{font-size:23px}header strong span{color:var(--accent)}header small{color:var(--muted)}section{background:white;border:1px solid var(--border);border-radius:16px;padding:24px;margin:0 0 17px;box-shadow:0 2px 12px #20305008}h1{font-size:23px;margin:0 0 7px}h2{font-size:18px;margin:0 0 11px}p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 17px}.field{display:grid;gap:6px;margin:14px 0}label{font-size:13px;font-weight:700}input{font:inherit;width:100%;min-width:0;padding:12px 13px;border:1px solid #b9c5d8;border-radius:9px;background:#fff;color:var(--fg)}button,.linkbtn{font:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;border:1px solid transparent;background:var(--accent);color:white;border-radius:9px;padding:10px 14px;font-weight:680;min-height:43px}button.secondary,.linkbtn.secondary{background:#ecf0fb;color:#183679;border-color:#ced8ef}button.outline{background:white;color:var(--fg);border-color:#c8d3e4}button:disabled,.linkbtn.disabled{opacity:.5;pointer-events:none}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.note{font-size:12px;color:var(--muted);line-height:1.5}.err{color:#bd2434!important}.urlbox{border:1px solid var(--border);border-radius:9px;padding:13px;margin:9px 0 13px;background:#f6f8fc;word-break:break-all;font-size:13px}iframe{display:block;width:100%;aspect-ratio:16/9;background:#080b13;border:0;border-radius:11px}a{color:var(--accent)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #84a9ff;outline-offset:3px}[hidden]{display:none!important}@media(max-width:600px){main{padding:14px 10px 40px}section{padding:17px;border-radius:12px}header small{display:none}.actions button,.actions a{flex-grow:1}}
+textarea{font:inherit;width:100%;padding:12px 13px;border:1px solid #b9c5d8;border-radius:9px;resize:vertical;color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<header><strong>▶ <span>Video</span>Fokus</strong><button type="button" class="outline" id="settingsToggle" aria-expanded="false" aria-controls="settings" title="Einstellungen">⚙ Einstellungen</button></header>
+<section id="settings" hidden><h2>Einstellungen</h2><div class="field"><label for="base">Adresse des Schülerplayers</label><input id="base" type="url" inputmode="url" spellcheck="false"><div class="note">Wird lokal in diesem Browser gespeichert.</div></div><div class="actions"><button type="button" id="saveSettings">Speichern</button><button type="button" class="outline" id="defaultSettings">Standard wiederherstellen</button></div><p id="settingsStatus" role="status" style="margin-top:10px"></p></section>
+<section>
+<h1>Schülerlink erstellen</h1>
+<p>Normale YouTube-Links in ablenkungsfreie Cloudflare-Links verwandeln. Die Schülerinnen und Schüler sehen ausschließlich den Player – nicht diesen Konverter.</p>
+<form id="form">
+
+  <div class="field"><label for="youtube">YouTube-Link</label><input id="youtube" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://youtu.be/… oder https://www.youtube.com/watch?v=…" required></div>
+  <div class="field"><label for="controls">Wiedergabemodus</label><select id="controls" style="font:inherit;padding:12px;border:1px solid #b9c5d8;border-radius:9px;background:white;color:inherit"><option value="1" selected>Mit Bedienelementen – selbstständiges Lernen (B)</option><option value="0">Ohne Bedienelemente – reduzierte Ansicht (A)</option></select><div class="note">Mit Bedienelementen können Schüler vor- und zurückspulen. Ohne Bedienelemente bleibt die Ansicht reduziert.</div></div><div class="field"><label for="heading">Überschrift (optional)</label><input id="heading" maxlength="160" placeholder="z. B. Begrenztes Wachstum"></div><div class="field"><label for="task">Arbeitsauftrag (optional)</label><textarea id="task" rows="4" maxlength="1500" placeholder="Was sollen die Schülerinnen und Schüler beim Ansehen beachten?"></textarea><div class="note">Die Texte werden im Schülerlink gespeichert. Bitte keine personenbezogenen Daten eintragen.</div></div><div class="actions"><button type="submit">Schülerlink erstellen</button><button type="button" class="outline" id="reset">Zurücksetzen</button></div>
+</form>
+<p class="err" id="error" role="alert" hidden></p>
+</section>
+<section id="output" hidden>
+<h2>Fertiger Schülerlink</h2>
+<div class="urlbox" id="urltext"></div>
+<div class="actions"><button type="button" id="copy">Link kopieren</button><a id="preview" class="linkbtn secondary" target="_blank" rel="noopener noreferrer">Schüleransicht testen ↗</a><a href="https://t1p.de/" target="_blank" rel="noopener noreferrer" class="linkbtn secondary" title="Link zuerst kopieren, anschließend bei t1p.de einfügen">Kurzlink / QR mit t1p.de ↗</a></div>
+<p class="note" id="status" aria-live="polite" style="margin-top:11px">Für einen t1p.de-Kurzlink zunächst den Schülerlink kopieren und dann bei t1p.de einfügen.</p>
+<details style="margin-top:16px"><summary style="cursor:pointer">Player hier in einer Vorschau laden</summary><p class="note" style="margin-top:10px">Die Cloudflare-Seite wird eingebettet. Eine Verbindung zu YouTube entsteht erst nach einem Klick auf „Video laden“ im Player.</p><div id="previewbox"></div></details>
+</section>
+<section><h2>Wichtig für den Unterricht</h2><p>Die GitHub-Adresse steht nur im Lehrkraft-Werkzeug, falls du diese Datei dort ablegst. Im Schülerlink erscheint ausschließlich die in den Einstellungen hinterlegte Player-Adresse. Der Player selbst zeigt keine normalen YouTube-Kommentare oder Shorts. Werbung und anklickbare Elemente innerhalb des YouTube-Players lassen sich damit nicht vollständig ausschließen.</p><p class="note" style="margin:0">Die Startzeit aus YouTube-Links mit <code>t=</code> oder <code>start=</code> wird übernommen. Werbung, Datenschutz und Einbettungsfreigaben bleiben YouTube-seitig bestimmt.</p></section>
+</main>
+<script>
+(()=>{'use strict';
+  const el=id=>document.getElementById(id);
+  const key='videofokus_player_url_v5_1';
+  const defaultBase='https://videofokus.lerntools.workers.dev/';
+  try{el('base').value=localStorage.getItem(key)||defaultBase}catch{el('base').value=defaultBase}
+  let activeBase=el('base').value;
+  function toggleSettings(open){el('settings').hidden=!open;el('settingsToggle').setAttribute('aria-expanded',String(open));if(open){el('base').value=activeBase;el('settingsStatus').textContent='';el('base').focus()}}
+  el('settingsToggle').addEventListener('click',()=>toggleSettings(el('settings').hidden));
+  el('defaultSettings').addEventListener('click',()=>{el('base').value=defaultBase;el('settingsStatus').textContent='Standardadresse ausgewählt. Bitte speichern.'});
+  el('saveSettings').addEventListener('click',()=>{const u=getBase(el('base').value);if(!u){el('settingsStatus').textContent='Bitte eine gültige HTTPS-Adresse eingeben.';return}activeBase=u.href;try{localStorage.setItem(key,activeBase)}catch{el('settingsStatus').textContent='Nur für diese Sitzung gespeichert.';return}toggleSettings(false);if(!el('output').hidden)el('form').requestSubmit()});
+  let finalUrl='';
+  const valid=id=>/^[a-zA-Z0-9_-]{11}$/.test(id||'');
+  function extract(raw){
+    const s=raw.trim();if(valid(s))return {id:s,start:0};
+    try{
+      const u=new URL(/^www\./i.test(s)?'https://'+s:s);
+      if(!['https:','http:'].includes(u.protocol))return null;
+      const host=u.hostname.toLowerCase();let id='';
+      if(host==='youtu.be'||host==='www.youtu.be')id=u.pathname.split('/')[1];
+      else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host))id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:shorts|embed|live|v)\/([a-zA-Z0-9_-]{11})(?:\/|$)/)||[])[1];
+      if(!valid(id))return null;
+      const rawTime=u.searchParams.get('t')||u.searchParams.get('start')||(u.hash.match(/t=([^&]+)/)||[])[1]||'';
+      let start=0;
+      if(/^\d+s?$/.test(rawTime))start=parseInt(rawTime,10);
+      else if(/^(?:(?:\d+)h)?(?:(?:\d+)m)?(?:(?:\d+)s)?$/.test(rawTime)){
+        const m=rawTime.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);start=Number(m?.[1]||0)*3600+Number(m?.[2]||0)*60+Number(m?.[3]||0);
+      }
+      return {id,start:Math.min(604800,start)};
+    }catch{return null}
+  }
+  function getBase(raw){
+    try{const u=new URL(raw.trim());if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)return null;u.pathname=u.pathname.replace(/\/*$/,'/');return u}catch{return null}
+  }
+  function error(s){el('error').textContent=s;el('error').hidden=!s}
+  el('form').addEventListener('submit',e=>{
+    e.preventDefault();error('');
+    const base=getBase(activeBase);if(!base){error('Bitte die vollständige HTTPS-Adresse deines Cloudflare-Players eintragen.');return}
+    const data=extract(el('youtube').value);if(!data){error('Bitte einen gültigen YouTube-Link verwenden.');return}
+    base.searchParams.set('v',data.id);base.searchParams.set('controls',el('controls').value);if(data.start>0)base.searchParams.set('start',String(data.start));
+    for(const [field,param] of [['heading','title'],['task','task']]){const value=el(field).value.trim();if(value)base.searchParams.set(param,value);}
+    finalUrl=base.href;el('urltext').textContent=finalUrl;el('preview').href=finalUrl;el('output').hidden=false;el('status').textContent='Link fertig. Zur Kurzlink-Erstellung zuerst kopieren, dann bei t1p.de einfügen.';
+    el('previewbox').replaceChildren();document.querySelector('#output details').open=false;
+  });
+  for(const field of ['heading','task','youtube'])el(field).addEventListener('input',()=>{el('output').hidden=true;finalUrl='';el('previewbox').replaceChildren();});
+  el('controls').addEventListener('change',()=>{if(!el('output').hidden)el('form').requestSubmit()});
+  el('copy').addEventListener('click',async()=>{
+    if(!finalUrl)return;
+    try{await navigator.clipboard.writeText(finalUrl);el('status').textContent='✓ Schülerlink kopiert.'}
+    catch{el('status').textContent='Automatisches Kopieren nicht möglich. Bitte den Link oben markieren und kopieren.'}
+  });
+  el('reset').addEventListener('click',()=>{el('youtube').value='';el('heading').value='';el('task').value='';finalUrl='';el('output').hidden=true;el('previewbox').replaceChildren();error('');el('youtube').focus()});
+  document.querySelector('#output details').addEventListener('toggle',e=>{
+    const box=el('previewbox');if(!e.target.open){box.replaceChildren();return}
+    if(finalUrl){const iframe=document.createElement('iframe');iframe.title='Vorschau der Schüleransicht';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='encrypted-media; autoplay; picture-in-picture';iframe.allowFullscreen=true;iframe.src=finalUrl;box.replaceChildren(iframe)}
+  });
+})();
+</script>
+</body>
+</html>
